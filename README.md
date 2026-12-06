@@ -1,86 +1,95 @@
-# Readme for Todo App 📝
+# Taskflow — React ToDo Planner
 
-### Installation 🚀
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Material UI](https://img.shields.io/badge/Material%20UI-5-007FFF?logo=mui&logoColor=white)](https://mui.com/)
+[![Azure Static Web Apps](https://img.shields.io/badge/Azure-Static%20Web%20Apps-0078D4?logo=microsoftazure&logoColor=white)](https://azure.microsoft.com/products/app-service/static/)
 
-1. **Install Node.js and NPM on Ubuntu:**
-   - Make sure you have Node.js 16.x and NPM installed on your machine. If not, you can install them using the following commands:
-     ```bash
-     curl -s https://deb.nodesource.com/setup_16.x | sudo bash
-     sudo apt install nodejs -y
-     ```
+A responsive task planner built with React and Material UI. Tasks can be added, completed, filtered and deleted; the browser stores the task list in local storage.
 
-### Configuration ⚙️
+## Features
 
-2. **Update Backend URL:**
-   - Open the `src/TodoApp.js` file.
-   - Locate the variable storing the backend URL and update it with the appropriate value. (* See Below for PrivateIp Configuration)
+- Add and delete tasks
+- Mark tasks as complete or active
+- Filter all, active and completed tasks
+- View completion progress
+- Persist tasks in browser local storage
+- Responsive layout for desktop and mobile
 
-### Building and Running 🏗️
+## Technology stack
 
-3. **Install Dependencies:**
-   - Run the following command to install project dependencies:
-     ```bash
-     npm install
-     ```
+- React 18
+- Material UI and Material UI Icons
+- Create React App / react-scripts
+- Jest and React Testing Library
+- Azure Static Web Apps workflow for deployment
 
-4. **Build the Project:**
-   - Execute the following command to build the project:
-     ```bash
-     npm run build
-     ```
+## Run locally
 
-### Deployment 🚀
-
-5. **Deploy to Nginx Server:**
-   - Copy the generated artifacts from the build process.
-   - Deploy the artifacts to your Nginx server. Ensure that the server is properly configured to serve the application.
-
-## * Using Private IP on the Backend VM 🌐
-
-To use a Private IP on the Backend VM, follow the steps below:
-
-### 1. Configure NGINX on the Backend VM ⚙️
-
-Open the NGINX configuration file:
+Prerequisites: Node.js 20 LTS or a compatible supported Node.js version and npm.
 
 ```bash
-sudo nano /etc/nginx/sites-available/default
+git clone https://github.com/rahulsharma582/terraform-16-Aug.git
+cd terraform-16-Aug
+npm ci
+npm start
 ```
 
-### 2. Insert Proxy Configuration 🔄
+Open `http://localhost:3000`.
 
-Copy and paste the following code just above the `root /var/www/html` line:
+## Test and build
 
-```nginx
-location /api {
-   proxy_pass http://<PrivateIP of BackendVM>:8000;
-   proxy_set_header Host $host;
-   proxy_set_header X-Real-IP $remote_addr;
-   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-   proxy_set_header X-Forwarded-Proto $scheme;
-}
-```
-
-Replace `<PrivateIP of BackendVM>` with the actual Private IP address of your Backend VM.
-
-### 3. Update Frontend Configuration ⚙️
-
-Open the `src/TodoApp.js` file in your frontend project.
-
-Update the Backend URL by replacing the existing line with the following:
-
-```javascript
-const API_BASE_URL = 'http://<FrontendVM Public IP>:80/api';
-```
-
-Replace `<FrontendVM Public IP>` with the actual Public IP address of your Frontend VM.
-
-## Important Note 📌
-
-Make sure to restart NGINX on the VM after making the changes:
+Run the test suite:
 
 ```bash
-sudo service nginx restart
+npm test -- --watchAll=false
 ```
 
-These configurations enable communication between the Frontend and Backend using Private IP on the Backend VM. Ensure that the IPs and ports are correctly set to match your environment.
+Create the production bundle:
+
+```bash
+npm run build
+```
+
+The static production output is written to `build/`.
+
+## Deployment
+
+The repository includes an Azure Static Web Apps workflow under `.github/workflows/`. It builds the React app and publishes the `build/` output. Configure the repository's Azure Static Web Apps deployment token as a GitHub Actions secret before enabling deployment.
+
+For a traditional NGINX host, copy the contents of `build/` to the configured web root. If client-side routes are introduced later, add an appropriate SPA fallback rewrite.
+
+## Project structure
+
+```text
+.
+├── public/
+│   ├── index.html
+│   ├── manifest.json
+│   └── static assets
+├── src/
+│   ├── App.js
+│   ├── App.test.js
+│   ├── TodoApp.js
+│   ├── theme.js
+│   ├── index.js
+│   ├── index.css
+│   └── setupTests.js
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+## Data and backend boundary
+
+The current implementation is a frontend-only demo and stores tasks in the browser. It does not currently call a backend API or synchronize tasks between devices. A future backend integration should define and document the API contract, authentication and error-handling behavior before enabling network calls.
+
+## Security
+
+- Do not commit API keys, credentials or environment-specific secrets.
+- Configure deployment tokens as protected GitHub Actions secrets.
+- Keep dependencies updated and review vulnerability alerts.
+- Treat browser local storage as user-controlled client-side data, not a secure database.
+
+## License
+
+See [LICENSE](LICENSE).
